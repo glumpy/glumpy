@@ -136,9 +136,9 @@ def get_hooks(code):
     # re_hooks = re.compile("""\<(?P<hook>\w+)
     #                           (\.(?P<subhook>\w+))?
     #                           (\([^<>]+\))?\>""", re.VERBOSE )
-    re_hooks = re.compile("""\<(?P<hook>\w+)
-                              (\.(?P<subhook>.+))?
-                              (\([^<>]+\))?\>""", re.VERBOSE )
+    re_hooks = re.compile(r"""\<(?P<hook>[A-Za-z_]\w*)
+                              (\.(?P<subhook>[\.\w\!]+))?
+                              (\([^<>]+\))?\>""", re.VERBOSE)
     # re_hooks = re.compile("\<(?P<hook>\w+)\>", re.VERBOSE)
     for match in re.finditer(re_hooks, code):
         # hooks.append( (match.group('hook'),match.group('subhook')) )
