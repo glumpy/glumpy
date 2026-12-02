@@ -226,7 +226,7 @@ class Uniform(Variable):
 
             # Automatic texture creation if required
             else:
-                data = np.array(data,copy=False)
+                data = np.asarray(data)
                 if data.dtype in [np.float16, np.float32, np.float64]:
                     self._data = data.astype(np.float32).view(Texture1D)
                 else:
@@ -241,7 +241,7 @@ class Uniform(Variable):
 
             # Automatic texture creation if required
             else:
-                data = np.array(data,copy=False)
+                data = np.asarray(data)
                 if data.dtype in [np.float16, np.float32, np.float64]:
                     self._data = data.astype(np.float32).view(Texture2D)
                 else:
@@ -256,7 +256,7 @@ class Uniform(Variable):
 
             # Automatic texture creation if required
             else:
-                data = np.array(data,copy=False)
+                data = np.asarray(data)
                 if data.dtype in [np.float16, np.float32, np.float64]:
                     self._data = data.astype(np.float32).view(Texture3D)
                 else:
@@ -270,14 +270,14 @@ class Uniform(Variable):
 
             # Automatic texture creation if required
             else:
-                data = np.array(data,copy=False)
+                data = np.asarray(data)
                 if data.dtype in [np.float16, np.float32, np.float64]:
                     self._data = data.astype(np.float32).view(TextureCube)
                 else:
                     self._data = data.view(TextureCube)
 
         else:
-            self._data[...] = np.array(data,copy=False).ravel()
+            self._data[...] = np.asarray(data).ravel()
 
         self._need_update = True
 
@@ -382,7 +382,7 @@ class Attribute(Variable):
         # upload it later to GPU memory.
         else: #lif not isinstance(data, VertexBuffer):
             name,base,count = self.dtype
-            data = np.array(data,dtype=base,copy=False)
+            data = np.asarray(data, dtype=base)
             data = data.ravel().view([self.dtype])
             # WARNING : transform data with the right type
             # data = np.array(data,copy=False)

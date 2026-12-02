@@ -16,6 +16,22 @@ from . shader import VertexShader, FragmentShader, GeometryShader
 from . variable import gl_typeinfo, Uniform, Attribute
 
 
+def _decode_gl_name(name):
+    """Convert an OpenGL active symbol name (bytes, ndarray, or str) to str."""
+    if isinstance(name, np.ndarray):
+        if name.dtype.kind == "U":
+            return "".join(name.ravel().tolist()).split("\x00", 1)[0]
+        raw = (
+            name.tobytes()
+            if name.dtype.kind == "S"
+            else name.astype(np.uint8).tobytes()
+        )
+        return raw.split(b"\x00", 1)[0].decode()
+    if isinstance(name, (bytes, bytearray)):
+        return bytes(name).split(b"\x00", 1)[0].decode()
+    return str(name).split("\x00", 1)[0]
+
+
 
 # ----------------------------------------------------------- Program class ---
 class Program(GLObject):
@@ -451,7 +467,7 @@ class Program(GLObject):
         uniforms = []
         for i in range(count):
             name, size, gtype = gl.glGetActiveUniform(self.handle, i)
-            name = name.decode()
+            name = _decode_gl_name(name)
             # This checks if the uniform is an array
             # Name will be something like xxx[0] instead of xxx
             m = regex.match(name)
@@ -536,7 +552,7 @@ class Program(GLObject):
 
         for i in range(count):
             name, size, gtype = gl.glGetActiveAttrib(self.handle, i)
-            name = name.decode()
+            name = _decode_gl_name(name)
 
             # This checks if the attribute is an array
             # Name will be something like xxx[0] instead of xxx
