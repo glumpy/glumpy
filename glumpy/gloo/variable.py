@@ -363,7 +363,19 @@ class Attribute(Variable):
 
         # We already have a vertex buffer
         elif isinstance(self._data, (VertexBuffer,VertexArray)):
-            self._data[...] = data
+            if (self._data.dtype.names is not None and
+                    self._name in self._data.dtype.names and
+                    getattr(data, "dtype", None) != self._data.dtype):
+                target = self._data[self._name]
+            else:
+                target = self._data
+            arr = np.asarray(data)
+            if (target.dtype.names is None and
+                    arr.ndim > 0 and
+                    arr.shape != target.shape and
+                    arr.size == target.size):
+                data = arr.reshape(target.shape)
+            target[...] = data
 
         # Data is a tuple with size <= 4, we assume this designates a generate
         # vertex attribute.
@@ -382,11 +394,12 @@ class Attribute(Variable):
         # upload it later to GPU memory.
         else: #lif not isinstance(data, VertexBuffer):
             name,base,count = self.dtype
-            data = np.array(data,dtype=base,copy=False)
-            data = data.ravel().view([self.dtype])
+            dtype = (name, base) if count == 1 else self.dtype
+            data = np.ascontiguousarray(data, dtype=base)
+            data = data.ravel().view([dtype])
             # WARNING : transform data with the right type
             # data = np.array(data,copy=False)
-            self._data = data.view(VertexBuffer)
+            self._data = data.view(VertexBuffer)[name]
 
         self._generic = False
 
